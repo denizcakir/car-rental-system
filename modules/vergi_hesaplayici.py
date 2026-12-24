@@ -15,8 +15,8 @@ YASAL DAYANAK VE REFERANSLAR:
     kiracıya yansıtılmaz; ancak kiralama bedeline dahil edilebilir.
   - ÖTV (Özel Tüketim Vergisi): Kiralama hizmetinde uygulanmaz.
     Sadece araç satışında uygulanır.
-  - Damga Vergisi: Sözleşme bedeli üzerinden binde 9,48
-    (488 sayılı Damga Vergisi Kanunu, 2024 tarifesi)
+  - Damga Vergisi: Kira sözleşmelerinde toplam kira bedeli üzerinden
+    binde 1,89 (488 sayılı Damga Vergisi Kanunu, Tablo I/A-2, 2026)
 
 🇪🇺 AVRUPA BİRLİĞİ (AB/EU):
   - Council Directive 2006/112/EC (VAT Directive - KDV Yönergesi)
@@ -29,7 +29,7 @@ YASAL DAYANAK VE REFERANSLAR:
     İspanya (ES): %21
     Hollanda (NL): %21
     Polonya (PL): %23
-    (Kaynak: European Commission VAT Rates Database, 2024)
+    (Kaynak: European Commission VAT Rates, 2026)
   - Yabancı müşterilere hizmet ihracatında "reverse charge"
     mekanizması uygulanabilir (B2B işlemler için).
   - AB'de araç kiralamada ek ücret olarak "Airport Surcharge"
@@ -47,8 +47,8 @@ from typing import Dict
 
 # -----------------------------------------------------------------
 # KDV ORANLARI VERİ TABANI
-# Kaynak: European Commission – VAT Rates (2024)
-#         + TR Gelir İdaresi Başkanlığı (GİB) 2024 oranları
+# Kaynak: European Commission – VAT Rates (2026)
+#         + TR Gelir İdaresi Başkanlığı (GİB) oranları
 # -----------------------------------------------------------------
 KDV_ORANLARI: Dict[str, float] = {
     # Türkiye
@@ -66,14 +66,14 @@ KDV_ORANLARI: Dict[str, float] = {
     "AT": 0.20,   # Avusturya
     "SE": 0.25,   # İsveç
     "DK": 0.25,   # Danimarka
-    "FI": 0.24,   # Finlandiya
+    "FI": 0.255,  # Finlandiya
     "GR": 0.24,   # Yunanistan
     "HU": 0.27,   # Macaristan (AB'nin en yüksek KDV'si)
     "CZ": 0.21,   # Çek Cumhuriyeti
-    "RO": 0.19,   # Romanya
+    "RO": 0.21,   # Romanya
     "BG": 0.20,   # Bulgaristan
     "HR": 0.25,   # Hırvatistan
-    "SK": 0.20,   # Slovakya
+    "SK": 0.23,   # Slovakya
     "SI": 0.22,   # Slovenya
     "IE": 0.23,   # İrlanda
     "LU": 0.17,   # Lüksemburg (AB'nin en düşük KDV'si)
@@ -81,15 +81,15 @@ KDV_ORANLARI: Dict[str, float] = {
     "MT": 0.18,   # Malta
     "LV": 0.21,   # Letonya
     "LT": 0.21,   # Litvanya
-    "EE": 0.22,   # Estonya
+    "EE": 0.24,   # Estonya
 
     # AB dışı / Varsayılan
     "DEFAULT": 0.20,
 }
 
-# Damga Vergisi oranı (Türkiye - 488 sayılı Kanun, 2024)
-# Kira sözleşmelerinde binde 9,48 uygulanır.
-TR_DAMGA_VERGISI_ORANI: float = 0.00948
+# Damga Vergisi oranı (Türkiye - 488 sayılı Kanun, Tablo I/A-2, 2026)
+# Kira sözleşmelerinde binde 1,89 uygulanır (genel sözleşme oranı binde 9,48'dir).
+TR_DAMGA_VERGISI_ORANI: float = 0.00189
 
 
 @dataclass
@@ -154,13 +154,13 @@ class VergiHesaplayici:
         damga_vergisi = 0.0
         if ulke == "TR":
             # 3065 sayılı KDV Kanunu – Araç kiralama %20 oranına tabidir.
-            # Damga vergisi: 488 sayılı Kanun Ek-1, I/A-4.
+            # Damga vergisi: 488 sayılı Kanun Ek-1, I/A-2.
             # Kira sözleşmeleri: mukavele süresine göre toplam kira bedeli
-            # üzerinden binde 9,48 oranında damga vergisi alınır.
+            # üzerinden binde 1,89 oranında damga vergisi alınır.
             damga_vergisi = round(baz_fiyat * TR_DAMGA_VERGISI_ORANI, 2)
             notlar.append(
                 "TR: KDV %20 (3065 sy. Kanun). "
-                "Damga Vergisi: binde 9,48 (488 sy. Kanun, Tablo I/A-4)."
+                "Damga Vergisi: binde 1,89 (488 sy. Kanun, Tablo I/A-2)."
             )
             notlar.append(
                 "TR: MTV araç sahibine ait olup fiyata dahil edilmiştir."
@@ -173,7 +173,7 @@ class VergiHesaplayici:
         # -------------------------------------------------------
         elif ulke in KDV_ORANLARI:
             notlar.append(
-                f"AB ({ulke}): KDV %{int(kdv_orani * 100)} "
+                f"AB ({ulke}): KDV %{kdv_orani * 100:g} "
                 f"(Council Directive 2006/112/EC – Madde 44/45)."
             )
             notlar.append(
@@ -217,7 +217,7 @@ class VergiHesaplayici:
 
         print(f"\n  Ülke/Rejim   : {sonuc.ulke}")
         print(f"  Net Bedel    : {sonuc.net_bedel:.2f} EUR")
-        print(f"  KDV Oranı    : %{int(sonuc.kdv_orani * 100)}")
+        print(f"  KDV Oranı    : %{sonuc.kdv_orani * 100:g}")
         print(f"  KDV Tutarı   : {sonuc.kdv_tutari:.2f} EUR")
         if sonuc.damga_vergisi > 0:
             print(f"  Damga Vergisi: {sonuc.damga_vergisi:.2f} EUR")

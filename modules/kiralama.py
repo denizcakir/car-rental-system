@@ -53,7 +53,7 @@ HUKUKİ TASLAK - YORUM SATIRI OLARAK KİRALAMA SÖZLEŞMESİ
 # 3.1. Günlük Kira Bedeli : [GÜNLİK_FİYAT] EUR (KDV Hariç)
 # 3.2. Toplam Net Bedel   : [TOPLAM_NET] EUR
 # 3.3. Uygulanacak KDV    : %[KDV_ORANI] → [KDV_TUTARI] EUR
-# 3.4. Damga Vergisi (TR) : %0,948 → [DAMGA_TUTARI] EUR  (varsa)
+# 3.4. Damga Vergisi (TR) : %0,189 → [DAMGA_TUTARI] EUR  (varsa)
 # 3.5. TOPLAM BRÜT TUTAR  : [BRUT_TOPLAM] EUR
 # 3.6. Ödeme Yöntemi      : Kredi Kartı / EFT / Nakit
 # 3.7. Depozito           : [DEPOZİTO] EUR (iade koşulları Madde 7'de)
@@ -225,7 +225,7 @@ class KiralamaSozlesmesi:
         print(f"  Teslim Yeri  : {self.teslim_yeri}")
         print("-" * 62)
         print(f"  Net Bedel    : {v.net_bedel:.2f} EUR")
-        print(f"  KDV (%{int(v.kdv_orani * 100)})    : {v.kdv_tutari:.2f} EUR")
+        print(f"  KDV (%{v.kdv_orani * 100:g})    : {v.kdv_tutari:.2f} EUR")
         if v.damga_vergisi > 0:
             print(f"  Damga Verg.  : {v.damga_vergisi:.2f} EUR")
         print(f"  Toplam Vergi : {v.toplam_vergi:.2f} EUR")
